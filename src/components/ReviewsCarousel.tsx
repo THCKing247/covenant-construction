@@ -5,8 +5,6 @@ import { googleMapsPlaceUrl, googleWriteReviewUrl, publicPlaceId } from "@/lib/g
 import { parseLiveResponse } from "@/lib/googleReviewMapper";
 import type { GoogleReviewCard, GoogleReviewsLive } from "@/lib/googleReviewTypes";
 
-const REVIEW_POLICY_URL = "https://support.google.com/contributionpolicy/answer/7400114";
-
 function ratingLabel(rating: number): string {
   const shown = Number.isInteger(rating) ? String(rating) : rating.toFixed(1);
   return `${shown} out of 5 stars`;
@@ -317,19 +315,6 @@ export function ReviewsCarousel({ placeId }: { placeId: string }) {
         <p>Read client reviews for Covenant Construction of CA on Google Maps.</p>
       )}
       <ReviewActions mapsUri={mapsUri} writeReviewUri={writeReviewUri} />
-      {showingGoogleContent ? (
-        <div className="reviews-attribution">
-          <p className="gmp-attribution" translate="no">
-            Google Maps
-          </p>
-          {count > 0 ? <p className="reviews-notice">Reviews are ordered by relevance.</p> : null}
-          <p className="reviews-notice">
-            <a href={REVIEW_POLICY_URL} target="_blank" rel="noopener noreferrer">
-              Google removes fake reviews when it identifies them.
-            </a>
-          </p>
-        </div>
-      ) : null}
     </div>
   );
 }

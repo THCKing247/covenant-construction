@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&family=Roboto:wght@400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap');
 :root {
   --gold:#c49a50;
   --lightgold:#e8c88d;
@@ -880,7 +880,7 @@ nav {
   color:white
 }
 
-.reviews-score a,.review-source,.review-author a,.reviews-notice a {
+.reviews-score a,.review-source,.review-author a {
   color:var(--lightgold);
   text-decoration:underline;
   text-underline-offset:3px
@@ -990,7 +990,7 @@ nav {
   overflow-wrap:anywhere
 }
 
-.review-author small,.review-source,.reviews-notice {
+.review-author small,.review-source {
   color:#cfc6ba;
   font-size:12px;
   line-height:1.5
@@ -1093,32 +1093,6 @@ nav {
 .reviews-panel .btn-outline:hover {
   background:rgba(196,154,80,.12);
   filter:none
-}
-
-.reviews-attribution {
-  display:grid;
-  gap:8px;
-  margin-top:22px;
-  padding:16px 10px 6px;
-  border-top:1px solid rgba(232,200,141,.28)
-}
-
-.reviews-panel .gmp-attribution {
-  margin:0;
-  font-family:Roboto,"DM Sans",sans-serif;
-  font-style:normal;
-  font-weight:400;
-  font-size:16px;
-  line-height:1;
-  letter-spacing:normal;
-  text-transform:none;
-  color:#fff;
-  white-space:nowrap
-}
-
-.reviews-panel .reviews-notice {
-  margin:0;
-  max-width:780px
 }
 
 .reviews-nav:focus-visible,.reviews-dot:focus-visible,.reviews-panel a:focus-visible,.reviews-panel .btn:focus-visible {
