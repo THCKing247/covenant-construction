@@ -1,3 +1,5 @@
+import { readServerEnv } from "./serverEnv";
+
 export const COVENANT_PLACE_ID = "ChIJHTUEcS9yo08R8oWqi9-65AM";
 
 const PLACE_ID_PATTERN = /^[A-Za-z0-9_-]{10,255}$/;
@@ -13,7 +15,7 @@ export function publicPlaceId(value: string | undefined): string {
 }
 
 export function configuredPlaceId(): string {
-  const fromEnv = process.env.GOOGLE_PLACE_ID?.trim() ?? "";
+  const fromEnv = readServerEnv("GOOGLE_PLACE_ID");
   if (fromEnv && !PLACE_ID_PATTERN.test(fromEnv)) {
     console.error("GOOGLE_PLACE_ID is not a valid place id");
   }

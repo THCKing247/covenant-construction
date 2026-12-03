@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { COVENANT_PLACE_ID, googleMapsPlaceUrl, googleWriteReviewUrl } from "./googlePlaceLinks";
 import { mapPlaceToLive, parseLiveResponse } from "./googleReviewMapper";
+import { readServerEnv } from "./serverEnv";
 
 const placeId = COVENANT_PLACE_ID;
 const links = {
@@ -26,6 +27,12 @@ function review(index: number, text: string, rating = 5) {
 }
 
 describe("google review mapping", () => {
+  it("reads a runtime secret without treating a build-time empty value as the key", () => {
+    assert.equal(readServerEnv("GOOGLE_PLACES_API_KEY", { GOOGLE_PLACES_API_KEY: "server-secret" }), "server-secret");
+    assert.equal(readServerEnv("GOOGLE_PLACES_API_KEY", {}), "");
+    assert.equal(readServerEnv("GOOGLE_PLACES_API_KEY", { GOOGLE_PLACES_API_KEY: "  " }), "");
+  });
+
   it("builds public Google Maps links without an API key", () => {
     assert.match(links.mapsUri, /Pismo\+Beach/);
     assert.match(links.mapsUri, new RegExp(`query_place_id=${placeId}`));

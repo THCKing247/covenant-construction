@@ -2,6 +2,7 @@ import { configuredPlaceId, googleMapsPlaceUrl, googleWriteReviewUrl } from "./g
 import { mapPlaceToLive } from "./googleReviewMapper";
 import type { GoogleReviewsResponse } from "./googleReviewTypes";
 import { reservePlacesRequest } from "./placesQuotaStore";
+import { readServerEnv } from "./serverEnv";
 
 const FIELD_MASK = [
   "id",
@@ -23,9 +24,17 @@ const FIELD_MASK = [
 
 const inflight = new Map<string, Promise<GoogleReviewsResponse>>();
 
+let missingKeyLogged = false;
+
 function placesApiKey(): string | null {
-  const key = process.env.GOOGLE_PLACES_API_KEY?.trim() ?? "";
-  if (!key || /\s/.test(key)) return null;
+  const key = readServerEnv("GOOGLE_PLACES_API_KEY");
+  if (!key || /\s/.test(key)) {
+    if (!missingKeyLogged) {
+      missingKeyLogged = true;
+      console.error("GOOGLE_PLACES_API_KEY is not available to the server runtime");
+    }
+    return null;
+  }
   return key;
 }
 

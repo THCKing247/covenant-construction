@@ -35,11 +35,11 @@ The variable is public and is baked in at build time, so the site must be redepl
 
 The testimonials section loads the Google rating, review count, and up to five reviews for Covenant Construction of CA in Pismo Beach from Places API (New). The browser calls `/api/google-reviews`. That route holds the API key on the server. Review text, ratings, reviewer names, and profile photos are requested for the response in progress and are not cached or stored. If the key is missing, Google is unavailable, or a request limit is reached, the section links to Google Maps and does not show placeholder reviews.
 
-Set these in Netlify, then redeploy.
+Set these in Netlify as environment variables scoped to Functions, then redeploy. Mark the API key as a secret. The reviews route reads it when a visitor opens the page, so the value is not baked into the build. A secret that exists only in GitHub does not reach this site.
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `GOOGLE_PLACES_API_KEY` | Yes, for live reviews | Server-only Places API (New) key. Restrict it to that API. Do not put it in a `NEXT_PUBLIC_` variable. |
+| `GOOGLE_PLACES_API_KEY` | Yes, for live reviews | Server-only Places API (New) key. Store it as a Netlify secret available to Functions. Do not put it in a `NEXT_PUBLIC_` variable or a GitHub Actions secret; those do not reach the site. |
 | `GOOGLE_PLACE_ID` | No | Place id. Defaults to `ChIJHTUEcS9yo08R8oWqi9-65AM`. |
 | `GOOGLE_PLACES_MONTHLY_CAP` | No | Place Details requests this site may make in a Pacific month. Default `900`, leaving room under a 1,000 request allowance. |
 | `GOOGLE_PLACES_SHARED_MONTHLY_USAGE` | No | Place Details requests other systems already make on the same Google billing account each month. They are subtracted from the cap. Default `0`. |
