@@ -6,6 +6,7 @@ import { readServerEnv } from "./serverEnv";
 
 const FIELD_MASK = [
   "id",
+  "name",
   "rating",
   "userRatingCount",
   "googleMapsUri",
@@ -22,12 +23,17 @@ const FIELD_MASK = [
   "reviews.flagContentUri",
 ].join(",");
 
+const SITE_REFERER = "https://covenantconstruction.group/";
 const inflight = new Map<string, Promise<GoogleReviewsResponse>>();
 
 let missingKeyLogged = false;
 
 function placesApiKey(): string | null {
-  const key = readServerEnv("GOOGLE_PLACES_API_KEY");
+  const runtimeKey = readServerEnv("GOOGLE_PLACES_API_KEY");
+  const buildKey = readServerEnv("GOOGLE_PLACES_API_KEY", {
+    GOOGLE_PLACES_API_KEY: process.env.GOOGLE_PLACES_API_KEY,
+  });
+  const key = runtimeKey || buildKey;
   if (!key || /\s/.test(key)) {
     if (!missingKeyLogged) {
       missingKeyLogged = true;
@@ -38,9 +44,10 @@ function placesApiKey(): string | null {
   return key;
 }
 
-function fallbackFor(placeId: string): GoogleReviewsResponse {
+function fallbackFor(placeId: string, reason: string): GoogleReviewsResponse {
   return {
     status: "fallback",
+    reason,
     mapsUri: googleMapsPlaceUrl(placeId),
     writeReviewUri: googleWriteReviewUrl(placeId),
   };
@@ -55,14 +62,17 @@ async function fetchPlace(placeId: string, key: string): Promise<unknown | null>
       Accept: "application/json",
       "X-Goog-Api-Key": key,
       "X-Goog-FieldMask": FIELD_MASK,
+      Referer: SITE_REFERER,
     },
     cache: "no-store",
     signal: AbortSignal.timeout(8000),
   });
 
   if (!response.ok) {
-    await response.body?.cancel().catch(() => undefined);
-    console.error(`Google Places reviews request failed with status ${response.status}`);
+    const detail = await response.text().catch(() => "");
+    console.error(
+      `Google Places reviews request failed with status ${response.status}: ${detail.replaceAll(key, "[redacted]").slice(0, 300)}`,
+    );
     return null;
   }
 
@@ -70,30 +80,30 @@ async function fetchPlace(placeId: string, key: string): Promise<unknown | null>
 }
 
 async function loadUncached(placeId: string): Promise<GoogleReviewsResponse> {
-  const fallback = fallbackFor(placeId);
+  const links = fallbackFor(placeId, "unavailable");
   const key = placesApiKey();
-  if (!key) return fallback;
+  if (!key) return fallbackFor(placeId, "missing-key");
 
   const reserved = await reservePlacesRequest();
   if (reserved !== "ok") {
     if (reserved === "monthly") console.warn("Google Places monthly request cap reached");
     else if (reserved === "hourly" || reserved === "minute") console.warn("Google Places rate limit reached");
     else console.error("Google Places quota store is unavailable");
-    return fallback;
+    return fallbackFor(placeId, reserved);
   }
 
   try {
     const payload = await fetchPlace(placeId, key);
-    if (!payload) return fallback;
+    if (!payload) return fallbackFor(placeId, "google");
     return (
       mapPlaceToLive(payload, placeId, {
-        mapsUri: fallback.mapsUri,
-        writeReviewUri: fallback.writeReviewUri,
-      }) ?? fallback
+        mapsUri: links.mapsUri,
+        writeReviewUri: links.writeReviewUri,
+      }) ?? fallbackFor(placeId, "unmatched")
     );
   } catch {
     console.error("Google Places reviews request failed");
-    return fallback;
+    return fallbackFor(placeId, "google");
   }
 }
 

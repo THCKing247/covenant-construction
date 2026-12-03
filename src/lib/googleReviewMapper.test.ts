@@ -111,6 +111,10 @@ describe("google review mapping", () => {
       links,
     );
     assert.equal(other, null);
+    const named = mapPlaceToLive({ name: `places/${placeId}`, rating: 4.9, userRatingCount: 12 }, placeId, links);
+    assert.equal(named?.status, "live");
+    assert.equal(named?.rating, 4.9);
+    assert.equal(named?.ratingCount, 12);
     assert.equal(parseLiveResponse({ status: "fallback", mapsUri: links.mapsUri, writeReviewUri: links.writeReviewUri }), null);
     assert.equal(
       parseLiveResponse({

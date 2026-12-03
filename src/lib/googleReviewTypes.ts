@@ -24,6 +24,7 @@ export type GoogleReviewsLive = {
 
 export type GoogleReviewsFallback = {
   status: "fallback";
+  reason: string;
   mapsUri: string;
   writeReviewUri: string;
 };

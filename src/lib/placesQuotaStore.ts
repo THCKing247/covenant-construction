@@ -15,6 +15,7 @@ const QUOTA_KEY = "requests";
 const WRITE_ATTEMPTS = 5;
 
 const fileLocks = new Map<string, Promise<void>>();
+const memoryQuota = new Map<string, QuotaSnapshot>();
 
 export function quotaFilePath(): string {
   return path.join(process.cwd(), ".data", "google-places-quota.json");
@@ -82,12 +83,20 @@ async function reserveWithBlobs(limits: QuotaLimits, now: number): Promise<Quota
   return "unavailable";
 }
 
+function reserveInMemory(limits: QuotaLimits, now: number): QuotaDecision {
+  const decision = reserveRequest(memoryQuota.get(QUOTA_KEY) ?? null, limits, now);
+  if (!decision.allowed) return decision.reason;
+  memoryQuota.set(QUOTA_KEY, decision.next);
+  return "ok";
+}
+
 export async function reservePlacesRequest(now = Date.now()): Promise<QuotaDecision> {
   const limits = readQuotaLimits();
   try {
     if (process.env.NETLIFY === "true") return await reserveWithBlobs(limits, now);
     return await reserveInFile(quotaFilePath(), limits, now);
   } catch {
-    return "unavailable";
+    console.error("Google Places quota store is unavailable; using an in-memory limit");
+    return reserveInMemory(limits, now);
   }
 }

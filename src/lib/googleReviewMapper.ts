@@ -77,7 +77,7 @@ function reviewFromGoogle(value: unknown, index: number, placeMapsUri: string): 
 export function mapPlaceToLive(place: unknown, expectedPlaceId: string, links: PlaceLinks): GoogleReviewsLive | null {
   if (!place || typeof place !== "object") return null;
   const record = place as Record<string, unknown>;
-  if (!samePlace(record.id, expectedPlaceId)) return null;
+  if (!samePlace(record.id, expectedPlaceId) && !samePlace(record.name, expectedPlaceId)) return null;
 
   const mapsUri = googleHttpsUrl(record.googleMapsUri) ?? links.mapsUri;
   const rawReviews = Array.isArray(record.reviews) ? record.reviews.slice(0, REVIEW_LIMIT) : [];
