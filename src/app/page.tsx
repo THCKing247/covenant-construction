@@ -1,8 +1,11 @@
 import { ContactForm } from "@/components/ContactForm";
 import { FooterYear } from "@/components/FooterYear";
+import { GoogleReviews } from "@/components/GoogleReviews";
 import { ProjectGallery } from "@/components/ProjectGallery";
 import { SiteHeader } from "@/components/SiteHeader";
 import { site } from "@/lib/site";
+
+export const revalidate = 21600;
 
 export default function HomePage() {
   return (
@@ -147,14 +150,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="details dark" id="testimonials">
-          <div className="kicker">Client Experience</div>
-          <h2>BUILT ON TRUST</h2>
-          <p>
-            We value lasting relationships and take pride in treating each project with care. Verified client
-            testimonials can be featured here as they become available.
-          </p>
-        </section>
+        <GoogleReviews />
 
         <section className="details contact" id="contact">
           <div className="contact-inner">

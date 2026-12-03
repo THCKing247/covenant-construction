@@ -30,3 +30,22 @@ Browser key with Maps JavaScript API and Places API enabled. Restrict the key by
 - this site’s preview host, if it has one (for example a Netlify subdomain)
 
 The variable is public and is baked in at build time, so the site must be redeployed after it is set. Without the key, the address field stays a normal text box.
+
+### Google reviews
+
+The testimonials section loads the Google rating, review count, and up to five reviews for Covenant Construction of CA in Pismo Beach from Places API (New). The browser calls `/api/google-reviews`. That route holds the API key on the server. Review text, ratings, reviewer names, and profile photos are requested for the response in progress and are not cached or stored. If the key is missing, Google is unavailable, or a request limit is reached, the section links to Google Maps and does not show placeholder reviews.
+
+Set these in Netlify, then redeploy.
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `GOOGLE_PLACES_API_KEY` | Yes, for live reviews | Server-only Places API (New) key. Restrict it to that API. Do not put it in a `NEXT_PUBLIC_` variable. |
+| `GOOGLE_PLACE_ID` | No | Place id. Defaults to `ChIJHTUEcS9yo08R8oWqi9-65AM`. |
+| `GOOGLE_PLACES_MONTHLY_CAP` | No | Place Details requests this site may make in a Pacific month. Default `900`, leaving room under a 1,000 request allowance. |
+| `GOOGLE_PLACES_SHARED_MONTHLY_USAGE` | No | Place Details requests other systems already make on the same Google billing account each month. They are subtracted from the cap. Default `0`. |
+| `GOOGLE_PLACES_HOURLY_LIMIT` | No | Persistent hourly limit. Default `60`. |
+| `GOOGLE_PLACES_MINUTE_LIMIT` | No | Persistent per-minute limit. Default `10`. |
+
+The counter stores request totals only. On Netlify it lives in Blobs store `google-places-quota`, shared by production and preview deploys. Local `next dev` uses `.data/google-places-quota.json`, which is gitignored. The site build uses Node 20, so `@netlify/blobs` stays on the 10.x release. The address field still uses `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` and is unchanged.
+
+Enable **Places API (New)** for the server key. The public site should keep a privacy policy and terms that include the [Google Maps Platform terms](https://cloud.google.com/maps-platform/terms) and [Google privacy policy](https://policies.google.com/privacy).
